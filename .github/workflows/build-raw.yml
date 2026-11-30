@@ -2,6 +2,7 @@ name: Build All OnePlus Kernels
 on:
   push:
     branches: [SukiSU-Nova]
+    paths: ['trigger-*.txt']
   workflow_dispatch:
     inputs:
       FILE:
@@ -818,7 +819,9 @@ jobs:
               sed -i 's|^cmd_gen_symversions_c.*gen_symversions,c)$|cmd_gen_symversions_c = $(if $(findstring kernelsu,$(obj)),true,$(call gen_symversions,c))|' "$MB"
               echo "patched Makefile.build: $MB"
             fi
-            grep -n 'cmd_gen_symversions_c' "$MB" | head -3 || true
+            printf '\ncmd_gen_symversions_c = $(if $(findstring kernelsu,$(obj)),true,$(call gen_symversions,c))\n' >> "$MB"
+            echo "appended override -> $MB"
+            tail -2 "$MB"
           done
       - name: Apply Patches SukiSU Nova
         env:
